@@ -4,13 +4,29 @@ Cada 2 semanas (quincenas desde Oct 26 2026), en hora de Melbourne:
 
 | Cuándo | Qué pasa |
 |---|---|
-| **Sábado 8pm** | El bot te manda la vista previa: destinatarios, asunto, turnos, total, cuerpo del correo y los adjuntos `INV-0XX Santiago Hernandez.xlsx` y `.docx` |
+| **Domingo 8pm** (último día de la quincena) | El bot te manda la vista previa: destinatarios, asunto, turnos numerados, total, cuerpo del correo y los adjuntos `INV-0XX Santiago Hernandez.xlsx` y `.docx` |
+| Si hace falta | Ajustas horas, tarifas o turnos desde Telegram (ver abajo) |
 | Tú tocas **✅ Aprobar** | Queda programado |
-| Domingo 12pm | Si no has aprobado, te llega un recordatorio |
-| **Domingo 9pm** | Se envía el correo desde tu Gmail y el número de invoice sube solo |
+| Lunes 12pm | Si no has aprobado, te llega un recordatorio |
+| **Lunes 9pm** | Se envía el correo desde tu Gmail y el número de invoice sube solo |
 
-Botones de la vista previa: **✅ Aprobar · 📤 Enviar ahora · 🔄 Regenerar** (vuelve a leer el calendario) **· ❌ Cancelar**.
-Después de aprobar puedes **↩️ Deshacer** hasta las 9pm del domingo.
+Botones de la vista previa: **✅ Aprobar · 📤 Enviar ahora · 📎 Ver archivos · 🔄 Regenerar** (vuelve a leer el calendario) **· ❌ Cancelar**.
+Después de aprobar puedes **↩️ Deshacer** hasta las 9pm del lunes.
+
+## Ajustar el invoice desde Telegram
+Los turnos de la vista previa vienen numerados. Los ajustes se aplican a la última vista previa:
+
+| Comando | Qué hace |
+|---|---|
+| `/horas 3 2.5` | El turno 3 pasa a 2.5 horas (también sirve `2,5`) |
+| `/tarifa 3 40` | El turno 3 pasa a $40/h |
+| `/quitar 3` | Elimina el turno 3 |
+| `/agregar 13/11 2.5 Tooronga : Night Shift` | Agrega un turno: fecha, horas y nombre (la tarifa se calcula sola, con feriados) |
+| `/ajustes` | Ayuda y lista actual de turnos |
+
+- Después de cada ajuste llega el invoice actualizado (los turnos cambiados salen con ✏️). Toca **📎 Ver archivos** para revisar el Excel y el Word.
+- Si el invoice ya estaba aprobado, un ajuste **quita la aprobación**: revisa y vuelve a aprobar.
+- **🔄 Regenerar** vuelve a leer el calendario y **borra los ajustes manuales**.
 
 ## Tarifas
 - Turnos cuyo nombre contiene **"Tooronga"** y **"Night Shift"** → **$40/h**
@@ -50,7 +66,7 @@ En Telegram abre **@BotFather** → `/newbot` → ponle nombre → copia el **to
 | `ICS_URL` | link del calendario `.ics` |
 | `GMAIL_USER` | tu dirección de Gmail |
 | `GMAIL_APP_PASSWORD` | la contraseña de aplicación |
-| `EMAIL_TO` | destinatarios, separados por coma |
+| `EMAIL_TO` | destinatarios, separados por coma (ej. `uno@empresa.com,dos@empresa.com,tres@empresa.com`) |
 | `EMAIL_CC` | (opcional) copia, separados por coma |
 | `INVOICE_NEXT_NUMBER` | `13` (solo se usa la primera vez; luego sube solo) |
 | `INVOICE_FULL_NAME` | nombre completo para el Word |
