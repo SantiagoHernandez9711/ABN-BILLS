@@ -49,10 +49,20 @@ export function linesFromEvents(events, period) {
   return events
     .filter((e) => e.day >= period.start && e.day <= period.end)
     .filter((e) => include.length === 0 || include.some((x) => e.summary.toLowerCase().includes(x)))
-    .map((e) => {
-      const { rate, baseRate, holiday } = rateFor(e.summary, e.day);
-      return { date: e.day, building: e.summary, rate, baseRate, holiday, hours: e.hours, total: round2(rate * e.hours) };
-    });
+    .map((e) => makeLine(e.day, e.summary, e.hours));
+}
+
+// Una línea del invoice. Si se pasa `rateOverride`, se usa esa tarifa fija (ajuste manual).
+export function makeLine(date, building, hours, rateOverride) {
+  const { rate, baseRate, holiday } = rateFor(building, date);
+  const finalRate = rateOverride ?? rate;
+  const line = { date, building, rate: finalRate, baseRate, holiday, hours, total: round2(finalRate * hours) };
+  if (rateOverride != null) line.manualRate = true;
+  return line;
+}
+
+export function sortLines(lines) {
+  return [...lines].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
 
 export async function buildDraft(period, invoiceNumber, icsUrl) {

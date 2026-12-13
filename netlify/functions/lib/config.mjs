@@ -17,9 +17,9 @@ export const config = {
   periodAnchor: '2026-10-26',
   periodDays: 14,
 
-  // Envío: el último día del período (domingo) a las 21:00.
-  // Aviso por Telegram: el día anterior (sábado) a las 20:00.
-  sendOffsetDays: 0, // días después del último día del período
+  // Envío: el día siguiente al cierre del período (lunes) a las 21:00.
+  // Aviso por Telegram: el día anterior (domingo) a las 20:00.
+  sendOffsetDays: 1, // días después del último día del período (0 = domingo, 1 = lunes)
   sendHour: 21,
   notifyDaysBefore: 1,
   notifyHour: 20,

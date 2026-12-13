@@ -1,6 +1,7 @@
 // Recibe los mensajes y botones del bot de Telegram
 import { upcomingPeriod, periodFromStart, todayLocal, formatInvoiceNo, isPeriodStart } from './lib/invoice.mjs';
-import { createPreview, approve, sendNow, undo, cancel, getMeta, setMeta, getRecord, money, sendTimeText } from './lib/flow.mjs';
+import { createPreview, approve, sendNow, undo, cancel, getMeta, setMeta, getRecord, money, sendTimeText, sendFiles } from './lib/flow.mjs';
+import { handleEdit, EDIT_COMMANDS } from './lib/edits.mjs';
 import { victorianHolidays } from './lib/holidays.mjs';
 import { tg, esc } from './lib/telegram.mjs';
 import { config as settings } from './lib/config.mjs';
@@ -12,6 +13,13 @@ const HELP = `<b>Comandos</b>
 /estado – próximo período y número de invoice
 /numero 13 – cambia el próximo número de invoice
 /feriados – feriados de Victoria de este año (tarifa doble)
+
+<b>Ajustar el invoice abierto</b>
+/horas 3 2.5 – cambia las horas del turno 3
+/tarifa 3 40 – cambia la tarifa del turno 3
+/quitar 3 – elimina el turno 3
+/agregar 13/11 2.5 Nombre – agrega un turno
+/ajustes – ayuda y lista de turnos
 /ayuda – este mensaje`;
 
 export default async (req) => {
@@ -43,6 +51,11 @@ export default async (req) => {
         await createPreview(periodFromStart(start), { reason: 'manual' });
         return new Response('ok');
       }
+      if (action === 'files') {
+        await tg.answer(cq.id, 'Enviando archivos…');
+        await sendFiles(start);
+        return new Response('ok');
+      }
       if (action === 'cancel') reply = await cancel(start);
       if (action === 'undo') reply = await undo(start);
       await tg.answer(cq.id, reply);
@@ -52,7 +65,8 @@ export default async (req) => {
     const msg = update.message;
     if (!msg?.text) return new Response('ok');
     const chat = String(msg.chat.id);
-    const [cmd, arg] = msg.text.trim().split(/\s+/);
+    const [cmd, ...args] = msg.text.trim().split(/\s+/);
+    const arg = args[0];
 
     // /start funciona para cualquiera: sirve para descubrir tu chat id durante la configuración
     if (cmd === '/start') {
@@ -63,7 +77,14 @@ export default async (req) => {
     }
     if (chat !== allowed) return new Response('ok');
 
-    switch (cmd.split('@')[0]) {
+    const command = cmd.split('@')[0].toLowerCase();
+    if (EDIT_COMMANDS.includes(command)) {
+      const reply = await handleEdit(command, args);
+      if (reply) await tg.send(chat, reply);
+      return new Response('ok');
+    }
+
+    switch (command) {
       case '/preview': {
         let period;
         if (arg) {
